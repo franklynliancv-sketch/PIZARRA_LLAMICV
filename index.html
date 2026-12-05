@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pizarra PC · Llamiᶜᵛ</title>
+<style>
+:root{--bg:#f3f4fb;--cd:#fff;--tx:#0f172a;--mut:#64748b;--bd:#e2e8f0;--ch:#f1f5f9;--pr:#4f46e5;--pr2:#9333ea;--sel:rgba(79,70,229,.15);--ok:#15803d;--no:#b91c1c}
+[data-theme=dark]{--bg:#0b1020;--cd:#151b30;--tx:#e8ecf8;--mut:#93a0bd;--bd:#27304d;--ch:#1c2440;--sel:rgba(129,140,248,.25);--ok:#4ade80;--no:#f87171}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{font:14px/1.4 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--bd);background:var(--cd);border-radius:10px;padding:8px 12px;font-weight:600}
+button:hover{border-color:var(--pr)}button.p{background:linear-gradient(135deg,var(--pr),var(--pr2));color:#fff;border:0}
+button.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+#lgw{min-height:100%;display:grid;place-items:center;padding:20px;background:radial-gradient(90% 80% at 100% 0,rgba(147,51,234,.35),transparent 55%),linear-gradient(160deg,#0b1224,#1e1b4b 55%,#3730a3)}
+body.in #lgw{display:none}#app{display:none;flex-direction:column;height:100%}body.in #app{display:flex}
+.lc{background:var(--cd);border-radius:22px;padding:30px;width:min(380px,100%);box-shadow:0 30px 70px rgba(0,0,0,.4)}
+.lc h1{margin:0 0 4px;font-size:24px}.lc p{margin:0 0 18px;color:var(--mut)}
+.lc input{width:100%;margin-bottom:10px;padding:12px 14px;border:1.5px solid var(--bd);border-radius:12px;background:var(--ch);outline:none}
+.lc input:focus{border-color:var(--pr)}.lc button{width:100%;padding:13px}#lm{color:var(--no);min-height:20px;margin-top:8px;font-size:13px}
+header{display:flex;align-items:center;gap:12px;padding:10px 18px;color:#fff;background:linear-gradient(120deg,#0b1224,#312e81 60%,#6d28d9)}
+header b{font-size:17px}header .sp{flex:1}header span{font-size:13px;opacity:.9}header button{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.25);padding:6px 11px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:#22c55e;margin-right:6px;animation:pl 1.6s infinite}.dot.off{background:#f59e0b;animation:none}
+@keyframes pl{0%{box-shadow:0 0 0 0 rgba(34,197,94,.7)}100%{box-shadow:0 0 0 9px rgba(34,197,94,0)}}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 18px;background:var(--cd);border-bottom:1px solid var(--bd)}
+.bar input{padding:8px 12px;border:1.5px solid var(--bd);border-radius:10px;background:var(--ch);min-width:230px;outline:none}.bar .sp{flex:1}
+.gw{flex:1;overflow:auto;position:relative;background:var(--cd)}
+table{border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:13px}
+th,td{border-bottom:1px solid var(--bd);border-right:1px solid var(--bd);padding:6px 8px;text-align:left;vertical-align:top;overflow:hidden}
+#h1 th{position:sticky;top:0;z-index:3;height:34px;background:var(--ch);color:var(--mut);font-size:11px;letter-spacing:.6px;text-transform:uppercase;cursor:pointer;white-space:nowrap;user-select:none}
+#h2 th{position:sticky;top:34px;z-index:3;background:var(--cd);padding:4px}
+#h2 input,#h2 select{width:100%;padding:5px 6px;border:1px solid var(--bd);border-radius:7px;background:var(--ch);font-size:12px;outline:none}
+.nn{width:52px;text-align:right;color:var(--mut);position:sticky;left:0;z-index:2;background:var(--ch)}#h1 .nn,#h2 .nn{z-index:4}
+td{white-space:pre-wrap;scroll-margin:70px 60px;cursor:cell}td.ok{color:var(--ok);font-weight:700}td.no{color:var(--no);font-weight:700}
+tr:nth-child(even) td:not(.nn){background:rgba(127,127,127,.045)}tr.in td:not(.nn){color:var(--mut)}
+td.s{background:var(--sel)!important}td.a{box-shadow:inset 0 0 0 2px var(--pr)}td.editing{padding:0;box-shadow:inset 0 0 0 2px var(--pr2)}
+.ed{width:100%;min-height:30px;border:0;outline:0;padding:6px 8px;background:var(--cd);resize:vertical;display:block}
+table.cp td{white-space:nowrap;text-overflow:ellipsis}
+tr.fl td{animation:fl 2.4s}@keyframes fl{0%,40%{background:rgba(250,204,21,.55)}}
+#emp{padding:30px;text-align:center;color:var(--mut)}
+.ft{display:flex;gap:18px;padding:7px 18px;font-size:12px;color:var(--mut);background:var(--cd);border-top:1px solid var(--bd)}.ft .sp{flex:1}
+#toast{position:fixed;left:50%;bottom:46px;transform:translate(-50%,20px);background:#111827;color:#fff;padding:10px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:99}#toast.on{opacity:1;transform:translate(-50%,0)}
+
+.bar .up{background:linear-gradient(135deg,#10b981,#06b6d4);color:#fff;border:0;box-shadow:0 6px 16px -6px rgba(16,185,129,.7)}
+.um{position:fixed;inset:0;z-index:90;display:none;place-items:center;padding:18px;background:rgba(8,11,28,.62)}.um.on{display:grid}
+.uc{width:min(620px,100%);max-height:92vh;overflow:auto;background:var(--cd);border-radius:22px;padding:24px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.uc h2{margin:0 0 4px;font-size:21px}.uc h3{margin:20px 0 8px;font-size:13px;letter-spacing:.6px;text-transform:uppercase;color:var(--mut)}
+.uc p{margin:0 0 14px;color:var(--mut);font-size:13px;line-height:1.5}
+.uc input[type=text],.uc textarea{width:100%;padding:11px 13px;border:1.5px solid var(--bd);border-radius:12px;background:var(--ch);outline:none;margin-bottom:10px}
+.uc textarea{min-height:170px;resize:vertical;font:12.5px/1.45 ui-monospace,Consolas,monospace;white-space:pre}
+.uc input:focus,.uc textarea:focus{border-color:var(--pr)}
+.uf{display:inline-block;padding:8px 12px;border:1.5px dashed var(--bd);border-radius:10px;cursor:pointer;font-weight:600;color:var(--mut);margin-bottom:10px}.uf:hover{border-color:var(--pr);color:var(--pr)}
+.upv{min-height:20px;margin:2px 0 12px;padding:10px 12px;border-radius:12px;background:var(--ch);font-size:13px;line-height:1.5}.upv b{color:var(--ok)}.upv .w{color:var(--no)}
+.ur{display:flex;gap:10px;justify-content:flex-end}.ur button{padding:11px 18px}.ur .p{background:linear-gradient(135deg,#10b981,#06b6d4)}
+.ul{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--bd);border-radius:12px;margin-bottom:6px}.ul b{flex:1}.ul small{color:var(--mut)}.ul button{padding:4px 9px}
+
+body{background:radial-gradient(80% 50% at 100% 0,rgba(147,51,234,.08),transparent 60%),var(--bg)}
+header{box-shadow:0 8px 24px -14px rgba(49,46,129,.8)}
+.kps{display:flex;gap:12px;padding:12px 18px 4px;flex-wrap:wrap}
+.kc{flex:1;min-width:130px;background:var(--cd);border:1px solid var(--bd);border-top:3px solid var(--k,#6366f1);border-radius:14px;padding:9px 14px;box-shadow:0 8px 20px -16px rgba(15,23,42,.5)}
+.kc b{display:block;font-size:24px;line-height:1.1;color:var(--k,#6366f1)}.kc small{font-size:11.5px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;color:var(--mut)}
+.bar{margin:8px 18px 0;border:1px solid var(--bd);border-bottom:0;border-radius:14px 14px 0 0}
+.gw{margin:0 18px 8px;border:1px solid var(--bd);border-top:0;border-radius:0 0 14px 14px;box-shadow:0 14px 34px -22px rgba(15,23,42,.5)}
+#h1 th{background:linear-gradient(180deg,var(--ch),color-mix(in srgb,var(--ch) 85%,var(--pr)));color:var(--tx);font-weight:800}
+tbody tr:hover td:not(.nn):not(.s){background:color-mix(in srgb,var(--pr) 7%,var(--cd))}
+td.nm{position:sticky;left:52px;z-index:2;background:var(--cd);font-weight:600;box-shadow:2px 0 0 var(--bd)}
+tr:nth-child(even) td.nm{background:color-mix(in srgb,var(--cd) 95%,#7f7f7f)}
+#h1 th:nth-child(3),#h2 th:nth-child(3){position:sticky;left:52px;z-index:4}#h2 th:nth-child(3){background:var(--cd)}
+.pl{display:inline-block;padding:2px 10px;border-radius:99px;font-size:12px;font-weight:800;background:rgba(127,127,127,.15)}
+td.ok .pl{background:rgba(22,163,74,.15)}td.no .pl{background:rgba(220,38,38,.14)}
+.bar button.dg{color:var(--no);border-color:color-mix(in srgb,var(--no) 40%,var(--bd))}
+.do{display:flex;align-items:center;justify-content:space-between;width:100%;gap:10px;text-align:left;margin-bottom:6px;padding:11px 14px;border-radius:12px}.do small{color:var(--mut)}.do:hover{border-color:var(--no)}
+.pvt{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:6px}.pvt th{background:var(--ch);padding:5px 8px;text-align:left;font-size:11px;text-transform:uppercase;color:var(--mut);position:sticky;top:0}.pvt td{padding:4px 8px;border-bottom:1px solid var(--bd);white-space:nowrap}
+.pvw{max-height:230px;overflow:auto;border:1px solid var(--bd);border-radius:10px;margin-bottom:10px}.pvt .w{color:#d97706;font-weight:700}.pvt .g{color:var(--ok);font-weight:700}
+.upc{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}.upc span{padding:4px 10px;border-radius:99px;background:var(--ch);font-weight:700;font-size:12px}.upc .b{background:rgba(217,119,6,.15);color:#b45309}
+
+#rdk{position:fixed;right:18px;bottom:44px;z-index:60;display:flex;align-items:center;gap:8px;max-width:420px;padding:8px 10px 8px 12px;border-radius:99px;color:#fff;background:linear-gradient(135deg,#1e1b4b,#4f46e5);box-shadow:0 14px 34px -12px rgba(49,46,129,.9);font-size:12.5px;font-weight:700}
+#rdk.on{background:linear-gradient(135deg,#7f1d1d,#dc2626)}
+#rdk .rn{min-width:0;max-width:190px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rdk button{flex:none;width:32px;height:32px;padding:0;border-radius:50%;background:rgba(255,255,255,.18);color:#fff;border:0}
+#rdk input{width:70px;accent-color:#fff}
+</style></head><body>
+<div id="lgw"><form class="lc" id="lg"><h1>📞 Llamiᶜᵛ</h1><p>Pizarra PC · entra con la misma cuenta de tu app</p>
+<input id="u" placeholder="DNI (o correo completo)" autocomplete="username" required><input id="p" type="password" placeholder="Clave" autocomplete="current-password" required>
+<button class="p" id="lb">Entrar</button><div id="lm"></div></form></div>
+<div id="app">
+<header><b>🧾 Pizarra en vivo</b><span id="st"></span><span class="sp"></span><span id="sv"></span><span id="who"></span><button id="th" title="Modo claro/oscuro">🌓</button><button id="out">Salir</button></header>
+<div class="kps" id="kp"></div>
+<div class="bar"><button id="c0" class="on">Todos</button><button id="c1">✅ Contactados</button><button id="c2">📵 No contactados</button><button id="c3">🔎 Inubicables</button>
+<input id="q" placeholder="🔍 Buscar nombre, DNI, celular o texto"><span class="sp"></span>
+<button id="un" title="Ctrl+Z">↩ Deshacer</button><button id="ad">➕ Fila</button><button id="rm" class="dg">🗑 Borrar…</button><button id="cpk">▤ Compacto</button>
+<button class="up" id="upn">📤 Subir números</button><button class="p" id="b5">📋 5 celdas</button><button id="bd">📋 Con DNI</button><button id="bx">⬇️ Excel (.xlsx)</button></div>
+<div class="gw"><table id="t"><colgroup id="cg"></colgroup><thead><tr id="h1"></tr><tr id="h2"></tr></thead><tbody id="tb"></tbody></table><div id="emp"></div></div>
+<div class="ft"><span id="cnt"></span><span id="si"></span><span class="sp"></span><span>Clic y arrastra para seleccionar · doble clic o Enter para editar · Ctrl+C / Ctrl+V · Supr borra · Ctrl+Z deshace</span></div>
+</div><div id="toast"></div><div id="dls"></div>
+<div id="rdk" title="Radio de la pizarra"><span>📻</span><span class="rn" id="rnm">Radio · cargando…</span><button id="rpl" title="Poner la radio">▶</button><button id="rnx" title="Siguiente">⏭</button><input type="range" id="rvol" min="0" max="100" value="70" title="Volumen"></div>
+<div class="um" id="dm"><div class="uc"><h2>🗑 ¿Qué quieres borrar?</h2><p>Solo se borra de la pizarra, no de tu app. Después puedes deshacer con Ctrl+Z.</p><div id="dls2"></div><div class="ur"><button id="dcx">Cancelar</button></div></div></div>
+<div class="um" id="um"><div class="uc"><h2>📤 Subir números a mi celular</h2>
+<p>Un contacto por línea: <b>DNI (8 dígitos) · Apellidos y nombres · Celular (9 dígitos)</b>. Puedes pegar desde Excel. En tu celular aparece solo y <b>queda guardado para llamar sin internet</b>.</p>
+<input type="text" id="uln" placeholder="Nombre de la lista (ej: AJKC9 · Bloque 1)" maxlength="60">
+<textarea id="uta" spellcheck="false" placeholder="DNI (8) · Nombre · Celular (9)&#10;75174268&#9;GARCIA CISNEROS Maria Jesus&#9;927743466&#10;75240115 TENORIO BAUTISTA Denny David 991667340"></textarea>
+<label class="uf">📎 O elige un archivo .csv / .txt<input type="file" id="ufi" accept=".csv,.txt,.tsv,text/plain" hidden></label>
+<div id="upv"></div>
+<div class="ur"><button id="ucx">Cancelar</button><button class="p" id="uok">⬆️ Subir a la nube</button></div>
+<h3>Listas ya subidas</h3><div id="uls"></div></div></div>
+<script type="module">
+import{initializeApp}from"https://www.gstatic.com/firebasejs/12.19.0/firebase-app.js";
+import{getAuth,onAuthStateChanged,signInWithEmailAndPassword,signOut}from"https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js";
+import{getFirestore,collection,doc,onSnapshot,setDoc,writeBatch,getDocs,getDoc,query,where}from"https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js";
+const app=initializeApp({apiKey:"AIzaSyASQQlMP9I1mQ87d6cLyg31wuowsJfvGks",authDomain:"llamicv.firebaseapp.com",projectId:"llamicv",storageBucket:"llamicv.firebasestorage.app",messagingSenderId:"665366650979",appId:"1:665366650979:web:85fcf958fd4daaab0d1856"});
+const auth=getAuth(app),db=getFirestore(app),$=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const nrm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""),p2=n=>String(n).padStart(2,"0");
+const fmt=t=>{if(!t)return"";const d=new Date(t);return p2(d.getDate())+"/"+p2(d.getMonth()+1)+" "+p2(d.getHours())+":"+p2(d.getMinutes())};
+const SUB=["Insufientes ingresos","Perdida de trabajo","Viaje laboral","Exigencia laboral","Horarios rotativos","Conflicto vocacional","Cruce de horarios","Prefiere ELP","Cambio de turno","Prefiere universidad/cursos","Precios","Hijos menores","Problemas familiares","Problemas personales","Viaje personal","Personal","Salud familiar","Periodo de gestacion","Salud del estudiante","Organizacional","Malla curricular","Insatisfaccion con los servicios","Baja asistencia"];
+const COLS=[{k:"dni",l:"DNI",w:100},{k:"nombre",l:"Apellidos y nombres",w:260},{k:"celular",l:"Celular",w:110},
+{k:"contactado",l:"Contactado",w:120,sel:1,list:["Contactado","Nocontactado"]},
+{k:"continua",l:"Continúa",w:170,sel:1,list:["Sí continua","No continua","En duda","NO CONTESTA","BUZÓN DE VOZ","APAGADO","CORTA LLAMADA","EQUIVOCADO / INCORRECTO","FUERA DE SERVICIO","NO EXISTE","INUBICABLE"]},
+{k:"motivo",l:"Motivo",w:140,sel:1,list:["Económico","Laboral","Académico","Personal","Salud","Organizacional","Inubicable","Fallecimiento"]},
+{k:"submotivo",l:"Sub-motivo",w:180,list:SUB},{k:"seguimiento",l:"Seguimiento",w:400,multi:1},
+{k:"lista",l:"Lista",w:130,sel:1},{k:"grupo",l:"Grupo",w:90,sel:1},{k:"ts",l:"Fecha",w:105,ro:1}];
+let LISTAS=[],DATA=[],MAP=new Map(),VIS=[],dni="",F={},chip=0,Q="",SORT={k:"ts",d:-1},A=null,B=null,drag=false,ed=null,pend=false,UNDO=[],flash=new Set(),first=true,off=null,busy=0,tt;
+const kind=r=>{const t=String(r.contactado||"").toLowerCase().replace(/\s/g,"");return t.indexOf("nocontactado")===0?2:t.indexOf("contactado")===0?1:3};
+const isIn=r=>/inubicable/i.test(r.continua||"");
+const val=(r,c)=>c.k==="ts"?fmt(r.ts):String(r[c.k]==null?"":r[c.k]);
+const flat=(r,c)=>val(r,c).replace(/[\t\r\n]+/g," ").trim();
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),2200)}
+function pass(r,skip){
+ if(Q&&nrm([r.nombre,r.dni,r.celular,r.seguimiento].join(" ")).indexOf(nrm(Q))<0)return false;
+ for(const c of COLS){const v=F[c.k];if(!v)continue;const x=val(r,c);if(c.sel?x!==v:nrm(x).indexOf(nrm(v))<0)return false}
+ if(!skip&&((chip===1&&kind(r)!==1)||(chip===2&&kind(r)!==2)||(chip===3&&!isIn(r))))return false;return true}
+function head(){
+ $("cg").innerHTML='<col style="width:52px">'+COLS.map(c=>'<col style="width:'+c.w+'px">').join("");
+ $("t").style.width=(52+COLS.reduce((a,c)=>a+c.w,0))+"px";
+ $("h1").innerHTML='<th class="nn">#</th>'+COLS.map(c=>'<th data-k="'+c.k+'">'+c.l+' <i></i></th>').join("");
+ $("h2").innerHTML='<th class="nn"></th>'+COLS.map(c=>'<th>'+(c.sel?'<select data-f="'+c.k+'"></select>':'<input data-f="'+c.k+'" placeholder="filtrar">')+'</th>').join("");
+ $("dls").innerHTML=COLS.filter(c=>c.list).map(c=>'<datalist id="dl_'+c.k+'">'+c.list.map(v=>'<option value="'+esc(v)+'">').join("")+'</datalist>').join("")}
+function fillSel(){document.querySelectorAll("#h2 select").forEach(s=>{const c=COLS.find(x=>x.k===s.dataset.f),cur=F[c.k]||"";
+ const u=[...new Set(DATA.map(r=>String(r[c.k]||"")).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"es"));
+ s.innerHTML='<option value="">(todos)</option>'+u.map(v=>'<option value="'+esc(v)+'">'+esc(v)+'</option>').join("");s.value=u.includes(cur)?cur:"";F[c.k]=s.value})}
+function render(){
+ if(ed){pend=true;return}
+ VIS=DATA.filter(r=>pass(r)).sort((a,b)=>{const k=SORT.k;if(k==="ts")return((a.ts||0)-(b.ts||0))*SORT.d;return String(a[k]||"").localeCompare(String(b[k]||""),"es",{numeric:true})*SORT.d});
+ const cn=[0,0,0,0];DATA.forEach(r=>{if(pass(r,1)){cn[0]++;if(kind(r)===1)cn[1]++;if(kind(r)===2)cn[2]++;if(isIn(r))cn[3]++}});
+ [["Todos"],["✅ Contactados"],["📵 No contactados"],["🔎 Inubicables"]].forEach((x,i)=>{const b=$("c"+i);b.textContent=x[0]+" ("+cn[i]+")";b.classList.toggle("on",chip===i)});
+ document.querySelectorAll("#h1 th[data-k] i").forEach(i=>i.textContent=i.parentNode.dataset.k===SORT.k?(SORT.d>0?"▲":"▼"):"");
+ $("tb").innerHTML=VIS.map((r,i)=>'<tr data-id="'+esc(r.id)+'" class="'+(isIn(r)?"in ":"")+(flash.has(r.id)?"fl":"")+'"><td class="nn">'+(i+1)+'</td>'+COLS.map(c=>{
+  let v=val(r,c);if(c.multi)v=v.replace(/\/\/\s*/g,"\n");const k=kind(r);
+  return'<td'+(c.k==="contactado"?' class="'+(k===1?"ok":k===2?"no":"")+'"':c.k==="nombre"?' class="nm"':"")+'>'+(c.k==="contactado"&&v?'<span class="pl">'+esc(v)+'</span>':esc(v))+'</td>'}).join("")+'</tr>').join("");
+ $("kp").innerHTML=[["Total",cn[0],"#6366f1"],["Contactados",cn[1],"#16a34a"],["No contactados",cn[2],"#dc2626"],["Inubicables",cn[3],"#d97706"],["Avance",cn[0]?Math.round(cn[1]*100/cn[0])+"%":"0%","#0ea5e9"]].map(x=>'<div class="kc" style="--k:'+x[2]+'"><b>'+x[1]+'</b><small>'+x[0]+'</small></div>').join("");
+ $("emp").textContent=VIS.length?"":(DATA.length?"Sin resultados con estos filtros":"Aún no hay llamadas registradas");
+ $("cnt").textContent="Mostrando "+VIS.length+" de "+DATA.length+" filas";paint()}
+function rect(){if(!A||!B)return null;const a=VIS.findIndex(r=>r.id===A.id),b=VIS.findIndex(r=>r.id===B.id);if(a<0||b<0)return null;return{r1:Math.min(a,b),r2:Math.max(a,b),c1:Math.min(A.c,B.c),c2:Math.max(A.c,B.c)}}
+function paint(){document.querySelectorAll("#tb td.s,#tb td.a").forEach(t=>t.classList.remove("s","a"));const q=rect(),R=$("tb").rows;
+ if(!q){$("si").textContent="";return}
+ for(let i=q.r1;i<=q.r2;i++)if(R[i])for(let j=q.c1;j<=q.c2;j++)R[i].cells[j+1].classList.add("s");
+ const a=VIS.findIndex(r=>r.id===A.id);if(R[a])R[a].cells[A.c+1].classList.add("a");
+ $("si").textContent="Selección: "+(q.r2-q.r1+1)+" × "+(q.c2-q.c1+1)}
+function reveal(n){const i=VIS.findIndex(r=>r.id===n.id),t=$("tb").rows[i];if(t)t.cells[n.c+1].scrollIntoView({block:"nearest",inline:"nearest"})}
+function move(k,ext){const p=ext?B:A;let r=VIS.findIndex(x=>x.id===p.id),c=p.c;if(r<0)r=0;
+ if(k==="ArrowDown")r=Math.min(VIS.length-1,r+1);if(k==="ArrowUp")r=Math.max(0,r-1);if(k==="ArrowLeft")c=Math.max(0,c-1);if(k==="ArrowRight")c=Math.min(COLS.length-1,c+1);
+ if(!VIS[r])return;const n={id:VIS[r].id,c};if(ext)B=n;else{A=n;B=n}paint();reveal(n)}
+/* ---- guardar ---- */
+function saving(d){busy+=d;$("sv").textContent=busy>0?"Guardando…":"Guardado ✓"}
+async function writeFields(map){const ids=Object.keys(map);for(let i=0;i<ids.length;i+=400){const b=writeBatch(db);ids.slice(i,i+400).forEach(id=>b.update(doc(db,"pizarra",dni,"filas",id),{...map[id],actualizado:Date.now()}));await b.commit()}}
+function setCells(items,noUndo){const map={},und=[];
+ items.forEach(it=>{const r=MAP.get(it.id);if(!r)return;const old=r[it.key]==null?"":String(r[it.key]);if(old===it.val)return;und.push({id:it.id,key:it.key,val:old});r[it.key]=it.val;(map[it.id]=map[it.id]||{})[it.key]=it.val});
+ if(!und.length)return;if(!noUndo)UNDO.push({t:"u",items:und});render();saving(1);
+ writeFields(map).then(()=>saving(-1)).catch(e=>{saving(-1);toast("No se pudo guardar: "+(e.code||e.message))})}
+const norm=(c,v)=>{v=String(v==null?"":v);return(c.multi?v.replace(/\s*[\r\n]+\s*/g," // "):v.replace(/[\t\r\n]+/g," ")).trim()};
+function undo(){const u=UNDO.pop();if(!u){toast("No hay nada que deshacer");return}
+ if(u.t==="u")setCells(u.items,true);else{const b=writeBatch(db);u.docs.forEach(d=>b.set(doc(db,"pizarra",dni,"filas",d.id),d));b.commit().then(()=>toast("Filas restauradas")).catch(()=>toast("No se pudo deshacer"))}}
+/* ---- editar ---- */
+function edit(p,init){const c=COLS[p.c];if(c.ro){toast("La fecha se actualiza sola");return}
+ const i=VIS.findIndex(r=>r.id===p.id),tr=$("tb").rows[i];if(!tr)return;const td=tr.cells[p.c+1];
+ let v=init!==undefined?init:String(VIS[i][c.k]||"");if(init===undefined&&c.multi)v=v.replace(/\s*\/\/\s*/g,"\n");
+ const inp=document.createElement(c.multi?"textarea":"input");inp.className="ed";inp.value=v;if(c.list)inp.setAttribute("list","dl_"+c.k);if(c.multi)inp.rows=4;
+ td.classList.add("editing");td.textContent="";td.appendChild(inp);ed={};inp.focus();if(init===undefined)inp.select();
+ const fin=(sv,mv)=>{if(!ed)return;const x=inp.value;ed=null;pend=false;if(sv)setCells([{id:p.id,key:c.k,val:norm(c,x)}]);else render();if(mv)move(mv)};
+ inp.onkeydown=e=>{if(e.key==="Enter"&&!(c.multi&&e.shiftKey)){fin(true,"ArrowDown");e.preventDefault()}else if(e.key==="Escape")fin(false);else if(e.key==="Tab"){fin(true,"ArrowRight");e.preventDefault()}};
+ inp.onblur=()=>fin(true)}
+/* ---- copiar / pegar ---- */
+function clip(t,m){const ok=()=>toast(m||"Copiado ✓"),fb=()=>{const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(e){toast("No se pudo copiar")}a.remove()};
+ if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t).then(ok,fb);else fb()}
+const rowsTxt=(rows,cols)=>rows.map(r=>cols.map(c=>flat(r,c)).join("\t")).join("\n");
+const byK=ks=>ks.map(k=>COLS.find(c=>c.k===k));
+function copySel(){const q=rect();if(!q){toast("Selecciona celdas: clic y arrastra");return}clip(rowsTxt(VIS.slice(q.r1,q.r2+1),COLS.slice(q.c1,q.c2+1)),"Copiado ✓ "+(q.r2-q.r1+1)+" × "+(q.c2-q.c1+1))}
+function parseTSV(t){const R=[];let row=[],cur="",q=false;
+ for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){cur+='"';i++}else q=false}else cur+=ch}
+  else if(ch==='"'&&cur==="")q=true;else if(ch==="\t"){row.push(cur);cur=""}else if(ch==="\n"){row.push(cur);R.push(row);row=[];cur=""}else if(ch!=="\r")cur+=ch}
+ row.push(cur);if(!(row.length===1&&row[0]===""&&R.length))R.push(row);return R}
+function pasteText(t){const q=rect();if(!q){toast("Primero selecciona una celda");return}const R=parseTSV(t),items=[];
+ const put=(i,j,v)=>{const r=VIS[i],c=COLS[j];if(!r||!c||c.ro)return;items.push({id:r.id,key:c.k,val:norm(c,v)})};
+ if(R.length===1&&R[0].length===1){for(let i=q.r1;i<=q.r2;i++)for(let j=q.c1;j<=q.c2;j++)put(i,j,R[0][0])}else R.forEach((row,a)=>row.forEach((v,b)=>put(q.r1+a,q.c1+b,v)));
+ setCells(items);toast("Pegado ✓ "+items.length+" celdas")}
+function clearSel(){const q=rect();if(!q)return;const it=[];for(let i=q.r1;i<=q.r2;i++)for(let j=q.c1;j<=q.c2;j++)if(!COLS[j].ro)it.push({id:VIS[i].id,key:COLS[j].k,val:""});setCells(it)}
+function csv(){const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+ const t=[COLS.map(c=>q(c.l)).join(",")].concat(VIS.map(r=>COLS.map(c=>q(flat(r,c))).join(","))).join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+t],{type:"text/csv;charset=utf-8"}));a.download="pizarra-llamadas-"+new Date().toISOString().slice(0,10)+".csv";a.click()}
+
+/* ---- Excel real (.xlsx) sin librerías ---- */
+const CRCT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRCT[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0},u8=x=>new TextEncoder().encode(x);
+const xe=v=>String(v==null?"":v).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+function zipStore(F){const parts=[],cd=[];let off=0;
+ F.forEach(f=>{const nm=u8(f.n),d=u8(f.d),cr=crc32(d),h=new DataView(new ArrayBuffer(30));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint32(14,cr,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+  parts.push(new Uint8Array(h.buffer),nm,d);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint32(16,cr,true);c.setUint32(20,d.length,true);c.setUint32(24,d.length,true);c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+  cd.push(new Uint8Array(c.buffer),nm);off+=30+nm.length+d.length});
+ let cs=0;cd.forEach(y=>cs+=y.length);const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,F.length,true);e.setUint16(10,F.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type:"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"})}
+function xlsx(){
+ const L="ABCDEFGHIJKL",NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',H='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+ const R=[COLS.map(c=>c.l)].concat(VIS.map(r=>COLS.map(c=>flat(r,c))));
+ const rows=R.map((r,i)=>'<row r="'+(i+1)+'">'+r.map((v,j)=>'<c r="'+L[j]+(i+1)+'" t="inlineStr"'+(i===0?' s="1"':'')+'><is><t xml:space="preserve">'+xe(v)+'</t></is></c>').join("")+'</row>').join("");
+ const cols='<cols>'+COLS.map((c,j)=>'<col min="'+(j+1)+'" max="'+(j+1)+'" width="'+Math.round(c.w/6.5)+'" customWidth="1"/>').join("")+'</cols>';
+ const b=zipStore([
+ {n:"[Content_Types].xml",d:H+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+ {n:"_rels/.rels",d:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+ {n:"xl/workbook.xml",d:H+'<workbook '+NS+' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Llamadas" sheetId="1" r:id="rId1"/></sheets></workbook>'},
+ {n:"xl/_rels/workbook.xml.rels",d:H+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+ {n:"xl/styles.xml",d:H+'<styleSheet '+NS+'><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="2"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'},
+ {n:"xl/worksheets/sheet1.xml",d:H+'<worksheet '+NS+'>'+cols+'<sheetData>'+rows+'</sheetData></worksheet>'}]);
+ const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="pizarra-llamadas-"+new Date().toISOString().slice(0,10)+".xlsx";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast("Excel descargado ⬇️")}
+/* ---- eventos ---- */
+const tb=$("tb");
+tb.addEventListener("mousedown",e=>{const td=e.target.closest("td");if(!td||e.target.closest(".ed"))return;const id=td.parentNode.dataset.id,ci=td.cellIndex-1;
+ if(ci<0){A={id,c:0};B={id,c:COLS.length-1}}else if(e.shiftKey&&A)B={id,c:ci};else{A={id,c:ci};B={id,c:ci}}drag=true;paint();e.preventDefault()});
+tb.addEventListener("mouseover",e=>{if(!drag)return;const td=e.target.closest("td");if(!td)return;const ci=td.cellIndex-1;B={id:td.parentNode.dataset.id,c:ci<0?COLS.length-1:ci};paint()});
+window.addEventListener("mouseup",()=>drag=false);
+tb.addEventListener("dblclick",e=>{const td=e.target.closest("td");if(td&&td.cellIndex>0&&A)edit(A)});
+document.addEventListener("keydown",e=>{
+ if(ed||!dni||/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const k=e.key,m=e.ctrlKey||e.metaKey,K=k.toLowerCase();
+ if(m){if(K==="c"){copySel();e.preventDefault()}else if(K==="z"){undo();e.preventDefault()}else if(K==="a"&&VIS.length){A={id:VIS[0].id,c:0};B={id:VIS[VIS.length-1].id,c:COLS.length-1};paint();e.preventDefault()}return}
+ if(!A)return;
+ if(k.startsWith("Arrow")){move(k,e.shiftKey);e.preventDefault()}else if(k==="Tab"){move(e.shiftKey?"ArrowLeft":"ArrowRight");e.preventDefault()}
+ else if(k==="Enter"||k==="F2"){edit(A);e.preventDefault()}else if(k==="Delete"||k==="Backspace"){clearSel();e.preventDefault()}
+ else if(k.length===1&&!e.altKey){edit(A,k);e.preventDefault()}});
+document.addEventListener("paste",e=>{if(ed||!dni||/INPUT|TEXTAREA/.test(e.target.tagName))return;pasteText(e.clipboardData.getData("text"));e.preventDefault()});
+$("h1").onclick=e=>{const th=e.target.closest("th[data-k]");if(!th)return;const k=th.dataset.k;SORT=SORT.k===k?{k,d:-SORT.d}:{k,d:1};render()};
+$("h2").addEventListener("input",e=>{const k=e.target.dataset.f;if(k){F[k]=e.target.value;render()}});
+[0,1,2,3].forEach(i=>$("c"+i).onclick=()=>{chip=i;render()});
+$("q").oninput=e=>{Q=e.target.value;render()};
+$("un").onclick=undo;$("cpk").onclick=()=>{$("t").classList.toggle("cp");$("cpk").classList.toggle("on")};
+$("b5").onclick=()=>VIS.length?clip(rowsTxt(VIS,byK(["contactado","continua","motivo","submotivo","seguimiento"])),"Copiadas 5 celdas × "+VIS.length+" filas"):toast("No hay filas");
+$("bd").onclick=()=>VIS.length?clip(rowsTxt(VIS,byK(["dni","nombre","celular","contactado","continua","motivo","submotivo","seguimiento"])),"Copiado con DNI ✓"):toast("No hay filas");
+$("bx").onclick=()=>VIS.length?xlsx():toast("No hay filas");
+$("ad").onclick=()=>{const id="manual_"+Date.now(),l=F.lista||(DATA[0]&&DATA[0].lista)||"";
+ setDoc(doc(db,"pizarra",dni,"filas",id),{id,dni:"",nombre:"",celular:"",contactado:"",continua:"",motivo:"",submotivo:"",seguimiento:"",lista:l,grupo:"",ts:Date.now(),actualizado:Date.now()}).then(()=>{A=B={id,c:1};chip=0;render();toast("Fila nueva: escribe el nombre")}).catch(e=>toast("No se pudo: "+(e.code||e.message)))};
+let DEL=[];
+$("rm").onclick=()=>{
+ const q=rect(),sel=q?VIS.slice(q.r1,q.r2+1):[],gl=k=>{const m=new Map();DATA.forEach(r=>{const n=r[k]||"(sin "+k+")";if(!m.has(n))m.set(n,[]);m.get(n).push(r)});return[...m]};
+ DEL=[];
+ if(sel.length)DEL.push(["✔ Filas seleccionadas",sel]);
+ if(VIS.length&&VIS.length<DATA.length)DEL.push(["👀 Lo que estoy viendo",VIS]);
+ gl("lista").forEach(([n,a])=>DEL.push(["📂 Lista: "+n,a]));
+ gl("grupo").forEach(([n,a])=>DEL.push(["👥 Grupo: "+n,a]));
+ if(DATA.length)DEL.push(["🔥 Toda la pizarra",DATA]);
+ $("dls2").innerHTML=DEL.length?DEL.map((o,i)=>'<button class="do" data-i="'+i+'"><b>'+esc(o[0])+'</b><small>'+o[1].length+' filas</small></button>').join(""):"<p>No hay filas para borrar.</p>";
+ $("dm").classList.add("on")};
+$("dcx").onclick=()=>$("dm").classList.remove("on");$("dm").onclick=e=>{if(e.target.id==="dm")$("dm").classList.remove("on")};
+$("dls2").onclick=async e=>{const b=e.target.closest("[data-i]");if(!b)return;const o=DEL[+b.dataset.i],rows=o[1].map(r=>({...r}));
+ if(!confirm("¿Borrar "+rows.length+" fila(s)?\n"+o[0]+"\nSolo se quitan de la pizarra, no de tu app. Puedes deshacer con Ctrl+Z."))return;
+ try{for(let i=0;i<rows.length;i+=400){const w=writeBatch(db);rows.slice(i,i+400).forEach(r=>w.delete(doc(db,"pizarra",dni,"filas",r.id)));await w.commit()}
+  UNDO.push({t:"d",docs:rows});A=B=null;$("dm").classList.remove("on");toast("Borradas "+rows.length+" ✓ · Ctrl+Z para restaurar")}catch(er){toast("No se pudo: "+(er.code||er.message))}};
+$("th").onclick=()=>{const d=document.documentElement.dataset.theme==="dark"?"":"dark";document.documentElement.dataset.theme=d;try{localStorage.setItem("pz_theme",d)}catch(e){}};
+try{document.documentElement.dataset.theme=localStorage.getItem("pz_theme")||""}catch(e){}
+/* ---- sesión y datos en vivo ---- */
+const live=(ok,er)=>{$("st").innerHTML=ok?'<i class="dot"></i>En vivo · '+DATA.length+' filas':'<i class="dot off"></i>Sin conexión'+(er&&er.code==="permission-denied"?" · faltan permisos de Firestore":"")};
+function listen(){if(off)off();first=true;
+ off=onSnapshot(collection(db,"pizarra",dni,"filas"),s=>{
+  s.docChanges().forEach(c=>{if(!first&&!c.doc.metadata.hasPendingWrites&&c.type!=="removed")flash.add(c.doc.id)});
+  const all=s.docs.map(d=>({...d.data(),id:d.id}));LISTAS=all.filter(r=>r.tipo==="lista");DATA=all.filter(r=>r.tipo!=="lista");MAP=new Map(DATA.map(r=>[r.id,r]));drawLs();first=false;live(true);fillSel();render();
+  if(flash.size)setTimeout(()=>{flash.clear();document.querySelectorAll("#tb tr.fl").forEach(t=>t.classList.remove("fl"))},2600)},e=>{console.warn(e);live(false,e)})}
+onAuthStateChanged(auth,u=>{dni=u&&u.email?u.email.split("@")[0].toLowerCase():"";document.body.classList.toggle("in",!!dni);
+ if(dni){$("who").textContent="👤 "+dni;$("sv").textContent="";listen();radioLoad()}else{if(off)off();off=null;DATA=[];MAP=new Map();rStop()}});
+$("lg").onsubmit=async e=>{e.preventDefault();const d=$("u").value.trim().toLowerCase(),p=$("p").value,m=$("lm");m.textContent="";$("lb").disabled=true;
+ const em=d.includes("@")?[d]:[d+"@llamicv.com",d+"@llamicv3.com"];let ok=false,last;
+ for(const x of em){try{await signInWithEmailAndPassword(auth,x,p);ok=true;break}catch(er){last=er}}
+ if(!ok)m.textContent=/network/.test(last&&last.code)?"Sin internet. Revisa tu conexión.":"DNI o clave incorrectos.";$("lb").disabled=false};
+
+/* ---- subir números al celular ---- */
+function parseNums(t){
+ const out=[],bad=[],seen=new Set();let dup=0;
+ String(t||"").split(/\r?\n/).forEach(raw=>{
+  let line=raw.replace(/\u00a0/g," ").trim();if(!line)return;
+  /* celular = último grupo de 9 dígitos (acepta +51 y espacios o guiones) */
+  const ms=[...line.matchAll(/(?<!\d)(?:\+?51[\s-]*)?(\d{3})[\s-]?(\d{3})[\s-]?(\d{3})(?!\d)/g)];
+  if(!ms.length){bad.push(line);return}
+  const m=ms[ms.length-1],p=m[1]+m[2]+m[3];
+  let rest=line.slice(0,m.index)+" "+line.slice(m.index+m[0].length);
+  /* DNI = primer grupo de exactamente 8 dígitos */
+  let d="";const dm=rest.match(/(?<!\d)\d{8}(?!\d)/);if(dm){d=dm[0];rest=rest.replace(d," ")}
+  /* nombre = las letras que quedan */
+  const n=rest.replace(/[\t;|,]+/g," ").replace(/[0-9_()+\-./]/g," ").replace(/\s+/g," ").trim();
+  if(seen.has(p)){dup++;return}seen.add(p);
+  out.push({n,d,p})});
+ return{rows:out,bad,dup}}
+const slug=s=>nrm(s).replace(/[^a-z0-9]+/g,"_").replace(/^_|_$/g,"").slice(0,40)||"lista";
+let PARS={rows:[],bad:0,dup:0};
+function prev(){
+ PARS=parseNums($("uta").value);const r=PARS.rows,el=$("upv");
+ if(!$("uta").value.trim()){el.innerHTML='<div class="upv">Pega los números: <b>DNI (8)</b> · <b>Nombre</b> · <b>Celular (9)</b>.</div>';return}
+ if(!r.length){el.innerHTML='<div class="upv"><span class="w">No encontré celulares de 9 dígitos.</span></div>';return}
+ const sd=r.filter(x=>!x.d).length,sn=r.filter(x=>!x.n).length;
+ el.innerHTML='<div class="upc"><span>✓ '+r.length+' contactos</span>'+(sd?'<span class="b">'+sd+' sin DNI</span>':'')+(sn?'<span class="b">'+sn+' sin nombre</span>':'')+(PARS.dup?'<span class="b">'+PARS.dup+' repetidos ignorados</span>':'')+(PARS.bad.length?'<span class="b">'+PARS.bad.length+' sin celular (se saltan)</span>':'')+'</div>'+
+  '<div class="pvw"><table class="pvt"><thead><tr><th>#</th><th>DNI</th><th>Apellidos y nombres</th><th>Celular</th><th></th></tr></thead><tbody>'+
+  r.slice(0,80).map((x,i)=>'<tr><td>'+(i+1)+'</td><td>'+(x.d||'<span class="w">—</span>')+'</td><td>'+(esc(x.n)||'<span class="w">—</span>')+'</td><td>'+x.p+'</td><td class="'+(x.d&&x.n?'g':'w')+'">'+(x.d&&x.n?'✓':'⚠')+'</td></tr>').join("")+
+  '</tbody></table></div>'+(r.length>80?'<small style="color:var(--mut)">Mostrando 80 de '+r.length+'</small>':'')+
+  (PARS.bad.length?'<div class="upv"><span class="w">Sin celular válido:</span> '+esc(PARS.bad.slice(0,3).join(" | ").slice(0,160))+'</div>':'')}
+function drawLs(){
+ const el=$("uls");if(!el)return;const g=new Map();
+ LISTAS.forEach(d=>{const k=d.lid||d.id;if(!g.has(k))g.set(k,{n:d.nombre||"Lista",c:0,docs:[]});const o=g.get(k);o.c+=(d.cs||[]).length;o.docs.push(d.id)});
+ el.innerHTML=g.size?[...g].map(([k,o])=>'<div class="ul"><b>📂 '+esc(o.n)+'</b><small>'+o.c+' números</small><button data-del="'+esc(k)+'" title="Quitar de la nube (en el celular se queda)">🗑</button></div>').join(""):'<small style="color:var(--mut)">Aún no subiste ninguna.</small>'}
+$("upn").onclick=()=>{$("um").classList.add("on");drawLs();setTimeout(()=>$("uln").focus(),50)};
+$("ucx").onclick=()=>$("um").classList.remove("on");
+$("um").onclick=e=>{if(e.target.id==="um")$("um").classList.remove("on")};
+$("uta").oninput=prev;
+$("ufi").onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{$("uta").value=String(r.result||"");if(!$("uln").value.trim())$("uln").value=f.name.replace(/\.[^.]+$/,"");prev()};r.readAsText(f);e.target.value=""};
+$("uls").onclick=async e=>{const b=e.target.closest("[data-del]");if(!b)return;const k=b.dataset.del,ds=LISTAS.filter(d=>(d.lid||d.id)===k);
+ if(!confirm("¿Quitar esta lista de la nube?\nEn los celulares que ya la recibieron se queda guardada."))return;
+ const w=writeBatch(db);ds.forEach(d=>w.delete(doc(db,"pizarra",dni,"filas",d.id)));
+ try{await w.commit();toast("Lista quitada de la nube ✓")}catch(er){toast("No se pudo: "+(er.code||er.message))}};
+$("uok").onclick=async()=>{
+ prev();const r=PARS.rows,nombre=$("uln").value.trim();
+ if(!nombre){toast("Ponle un nombre a la lista");$("uln").focus();return}
+ if(!r.length){toast("No hay números para subir");return}
+ const lid=slug(nombre),now=Date.now(),N=2000,parts=Math.ceil(r.length/N);
+ $("uok").disabled=true;$("uok").textContent="Subiendo…";
+ try{
+  const w=writeBatch(db);
+  for(let k=0;k<parts;k++){const id="lista_"+lid+"_"+(k+1);
+   w.set(doc(db,"pizarra",dni,"filas",id),{id,tipo:"lista",lid,nombre,parte:k+1,partes:parts,cs:r.slice(k*N,(k+1)*N),total:r.length,ts:now,actualizado:now})}
+  LISTAS.filter(d=>d.lid===lid&&(d.parte||1)>parts).forEach(d=>w.delete(doc(db,"pizarra",dni,"filas",d.id)));
+  await w.commit();
+  toast("✓ "+r.length+" números subidos · ya aparecen en tu celular");
+  $("uta").value="";$("uln").value="";prev();$("um").classList.remove("on");
+ }catch(er){toast("No se pudo subir: "+(er.code||er.message))}
+ $("uok").disabled=false;$("uok").textContent="⬆️ Subir a la nube"};
+
+/* ---- Radio de la pizarra PC (se administra en radio.html → pestaña "Pizarra PC") ---- */
+const RT=3,ra=new Audio(),rb=new Audio();let RL=[],RC={seg:180,modo:"duck",duck:.15,ann:1},rOn=false,rm=0,rv=0,rLast=0,rCur=null,rAnn=false,rDuck=false,rFail=0;
+const musR=()=>RL.filter(x=>x.tipo!=="voz"),vozR=()=>RL.filter(x=>x.tipo==="voz"),rvol=()=>(+$("rvol").value||0)/100;
+try{$("rvol").value=localStorage.getItem("pz_rvol")||70}catch(e){}
+$("rvol").oninput=()=>{try{localStorage.setItem("pz_rvol",$("rvol").value)}catch(e){}ra.volume=rDuck?RC.duck*rvol():rvol()};
+const rUrl=x=>x.url?Promise.resolve(x.url):(x._p||(x._p=(async()=>{const s=await getDocs(collection(db,"radio",x.id,"partes")),b=s.docs.map(d=>d.data()).sort((a,c)=>a.i-c.i).map(p=>p.d).join(""),bin=atob(b);return URL.createObjectURL(new Blob([Uint8Array.from(bin,c=>c.charCodeAt(0))],{type:x.mime||"audio/mpeg"}))})().catch(e=>{x._p=null;throw e})));
+function radioUi(){$("rdk").classList.toggle("on",rOn);$("rpl").textContent=rOn?"⏹":"▶";
+ $("rnm").textContent=rOn?(rAnn?"🎙️ Anuncio":"🔴 "+(rCur?rCur.nombre:"…")):(RL.length?"Radio · "+musR().length+" canciones":"Radio · sin pistas (súbelas en radio.html)")}
+async function radioLoad(){try{const s=await getDocs(query(collection(db,"radio"),where("tienda","==",RT)));
+ RL=s.docs.map(d=>({id:d.id,...d.data()})).filter(x=>x.activo!==false).sort((a,b)=>(a.orden??0)-(b.orden??0));
+ try{const c=await getDoc(doc(db,"radioConfig","tienda"+RT));if(c.exists()){const d=c.data();RC={seg:d.anuncioCadaSeg||180,modo:d.modo||"duck",duck:d.duckNivel??.15,ann:d.anuncioVol??1}}}catch(e){}
+ }catch(e){console.warn("radio",e);$("rnm").textContent="Radio sin permiso (revisa reglas)"}radioUi()}
+function rNext(){const m=musR(),v=vozR();if(!m.length&&!v.length)return null;
+ if(v.length&&(!m.length||(RC.modo==="fin"&&Date.now()-rLast>=RC.seg*1000))){rLast=Date.now();return v[rv++%v.length]}return m[rm++%m.length]}
+async function rPlay(){if(!rOn)return;const x=rNext();if(!x){rStop();toast("No hay pistas en la radio de la pizarra");return}
+ rCur=x;try{ra.src=await rUrl(x);ra.volume=rDuck?RC.duck*rvol():rvol();await ra.play();rFail=0}catch(e){console.warn(e);if(rOn&&++rFail<5)setTimeout(rPlay,800);else{rStop();toast("No se pudo reproducir la radio")}}radioUi()}
+function rStart(){if(!RL.length){toast("Aún no hay pistas: súbelas en radio.html (pestaña Pizarra PC)");return}rOn=true;rm=rv=rFail=0;rLast=Date.now();rAnn=rDuck=false;rPlay()}
+function rStop(){rOn=false;rAnn=false;rDuck=false;rCur=null;ra.pause();ra.removeAttribute("src");rb.pause();rb.removeAttribute("src");radioUi()}
+async function rInter(){const v=vozR();if(!v.length){rLast=Date.now();return}const x=v[rv++%v.length];rAnn=true;let u;
+ try{u=await rUrl(x)}catch(e){rAnn=false;rLast=Date.now();return}
+ if(!rOn)return;if(RC.modo==="duck"){rDuck=true;ra.volume=RC.duck*rvol()}else ra.pause();
+ rb.src=u;rb.volume=Math.min(1,RC.ann*Math.max(rvol(),.5));try{await rb.play()}catch(e){rFin()}radioUi()}
+function rFin(){if(!rAnn)return;rAnn=false;rDuck=false;rLast=Date.now();
+ if(rOn){if(ra.ended||!ra.getAttribute("src"))rPlay();else{ra.volume=rvol();ra.play().catch(()=>rPlay())}}radioUi()}
+rb.onended=rFin;rb.onerror=()=>{if(rAnn)rFin()};ra.onended=()=>{if(rOn&&!rAnn)rPlay()};
+setInterval(()=>{if(!rOn||rAnn||!rCur||rCur.tipo==="voz"||RC.modo==="fin"||ra.paused||ra.ended)return;if(Date.now()-rLast>=RC.seg*1000)rInter()},500);
+$("rpl").onclick=()=>rOn?rStop():rStart();
+$("rnx").onclick=()=>{if(!rOn)return;rb.pause();rAnn=false;rDuck=false;rPlay()};
+radioUi();
+$("out").onclick=()=>signOut(auth);
+head();
+</script></body></html>
